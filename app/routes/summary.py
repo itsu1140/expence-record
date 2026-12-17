@@ -139,11 +139,22 @@ def rename_tag(body: RenameTag) -> None:
         save_config(config)
 
 
+def _with_ancestors(tags: list[str], hierarchy: dict) -> list[str]:
+    """タグとその祖先タグを重複なしで返す（同じ明細を親に二重計上しないため）"""
+    result = list(dict.fromkeys(tags))
+    for tag in result:
+        parent = hierarchy.get(tag)
+        if parent and parent not in result:
+            result.append(parent)
+    return result
+
+
 def _aggregate_tags(entries) -> list[dict]:
+    hierarchy = load_config().get("tag_hierarchy", {})
     order: list[str] = []
     totals: dict[str, dict] = {}
     for entry in entries:
-        for tag in entry.tags:
+        for tag in _with_ancestors(entry.tags, hierarchy):
             if tag not in totals:
                 totals[tag] = {"income": 0, "expense": 0}
                 order.append(tag)

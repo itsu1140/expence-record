@@ -117,6 +117,11 @@ async function renderTagHierarchySettings() {
             return;
         }
         state.tagHierarchy = await api.put("/api/tag-hierarchy", hierarchy);
+        // 親タグへの合算結果が変わるため集計を取り直す
+        [state.tagSummary, state.yearTagSummary] = await Promise.all([
+            api.get(`/api/${state.year}/month/${state.month}/tag-summary`),
+            api.get(`/api/${state.year}/tag-summary`),
+        ]);
         saveBtn.textContent = "保存済み ✓";
         setTimeout(() => { saveBtn.textContent = "保存"; }, 1500);
     });

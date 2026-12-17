@@ -24,14 +24,19 @@ function resetChartTagFilter() {
     chartTagFilterInitialized = false;
 }
 
+// その年に未使用でも、子タグから合算された親タグは対象に含める
+function chartTagList() {
+    return [...new Set([...state.allTags, ...state.yearTagSummary.map((t) => t.tag)])];
+}
+
 function syncChartTagFilter() {
     // Remove tags that no longer exist
     [...selectedChartTags].forEach((t) => {
-        if (!state.allTags.includes(t)) selectedChartTags.delete(t);
+        if (!chartTagList().includes(t)) selectedChartTags.delete(t);
     });
     // On first load after reset, select all by default
     if (!chartTagFilterInitialized) {
-        state.allTags.forEach((t) => selectedChartTags.add(t));
+        chartTagList().forEach((t) => selectedChartTags.add(t));
         chartTagFilterInitialized = true;
     }
 }
@@ -41,7 +46,7 @@ function renderTagFilter() {
     if (!section) return;
     section.innerHTML = "";
 
-    if (state.allTags.length === 0) {
+    if (chartTagList().length === 0) {
         section.style.display = "none";
         return;
     }
@@ -73,10 +78,10 @@ function renderTagFilter() {
     };
 
     bulk.appendChild(makeBtn("全選択", () => {
-        if (state.allTags.every((t) => selectedChartTags.has(t))) {
+        if (chartTagList().every((t) => selectedChartTags.has(t))) {
             selectedChartTags.clear();
         } else {
-            state.allTags.forEach((t) => selectedChartTags.add(t));
+            chartTagList().forEach((t) => selectedChartTags.add(t));
         }
     }));
     bulk.appendChild(makeBtn("収入", () => {
@@ -93,7 +98,7 @@ function renderTagFilter() {
 
     const chips = document.createElement("div");
     chips.className = "tag-filter-chips";
-    state.allTags.forEach((tag) => {
+    chartTagList().forEach((tag) => {
         const chip = document.createElement("button");
         chip.type = "button";
         chip.className = "tag-chip tag-filter-chip" + (selectedChartTags.has(tag) ? " active" : "");
